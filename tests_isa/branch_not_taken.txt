@@ -1,0 +1,12 @@
+; Testa BEQ nao tomado e JUMP; R0=1 e R1=2, duas ADD produzem R0=4.
+1020
+1121
+7012
+2000
+2000
+8007
+F000
+F000
+.data
+20 0001
+21 0002

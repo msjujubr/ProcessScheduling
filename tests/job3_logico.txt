@@ -1,0 +1,12 @@
+; Operacoes logicas e aritmetica
+1420
+1521
+2605
+4605
+5606
+3622
+F000
+.data
+20 00F0
+21 0F0F
+22 0000

@@ -1,0 +1,16 @@
+; Carga maior para observar fatias de tempo e alternancia entre processos
+1020
+1121
+2201
+2202
+2202
+2202
+3222
+1222
+4301
+5500
+F000
+.data
+20 0002
+21 0003
+22 0000

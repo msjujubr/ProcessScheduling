@@ -1,0 +1,12 @@
+; Testa BEQ tomado e JUMP; R0=R1=1, deve ignorar duas instrucoes ADD.
+1020
+1121
+7012
+2000
+2000
+8007
+F000
+F000
+.data
+20 0001
+21 0001

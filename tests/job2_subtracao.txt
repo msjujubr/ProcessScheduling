@@ -1,0 +1,10 @@
+; Subtracao com tres registradores
+1220
+1321
+2403
+3422
+F000
+.data
+20 0014
+21 0006
+22 0000

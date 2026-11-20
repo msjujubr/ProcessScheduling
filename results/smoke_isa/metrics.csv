@@ -1,0 +1,2 @@
+cores,mode,scheduler,quantum,replacement,physical_memory_words,page_words,jobs,elapsed_time,average_waiting_time,average_turnaround_time,cpu_utilization_percent,throughput,total_busy_cycles,memory_references,page_faults
+1,nonpreemptive,FCFS,4,LRU,256,16,2,12,3.5000,9.5000,100.0000,0.1667,12,16,4
