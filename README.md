@@ -7,11 +7,10 @@
 ![Escalonamento](https://img.shields.io/badge/Escalonamento-FCFS%20%7C%20SJN%20%7C%20RR%20%7C%20Priority-FF8C00?style=for-the-badge)
 ![Memória](https://img.shields.io/badge/Gerenciamento%20de%20Mem%C3%B3ria-Virtual%20%7C%20Paginação-4479A1?style=for-the-badge)
 ![Substituição de Páginas](https://img.shields.io/badge/Page%20Replacement-FIFO%20%7C%20LRU-8A2BE2?style=for-the-badge)
-
 ![GNU Make](https://img.shields.io/badge/GNU%20Make-Build%20System-427819?style=for-the-badge&logo=gnu&logoColor=white)
 ![Linux](https://img.shields.io/badge/Linux-Ubuntu-FCC624?style=for-the-badge&logo=linux&logoColor=black)
 
-Extensão multicore do simulador RISC de 16 bits do repositório [OperationalSystem](). Esta versão mantém a ISA e reutiliza a implementação modular da CPU (banco de registradores, ULA e unidade de controle), acrescentando escalonamento de processos, troca de contexto e memória virtual paginada com RAM física compartilhada.
+Extensão multicore do simulador RISC de 16 bits do repositório [OperationalSystem](https://github.com/msjujubr/OperationalSystem). Esta versão mantém a ISA e reutiliza a implementação modular da CPU (banco de registradores, ULA e unidade de controle), acrescentando escalonamento de processos, troca de contexto e memória virtual paginada com RAM física compartilhada.
 
 
 ## Requisitos e ambiente
