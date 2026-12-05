@@ -102,7 +102,6 @@ make benchmark
 
 Os testes de regressão incluem programas do diretório `OperationalSystem/tests`, cobrindo soma, operações aritméticas/lógicas e laço com `BEQ`/`JUMP`, além dos casos de desvio tomado e não tomado. A matriz de experimentos compara 1, 2 e 4 núcleos, os quatro escalonadores, os dois modos de execução e as políticas FIFO/LRU. Os CSVs e gráficos são salvos em `experiments/`.
 
-A configuração com um núcleo fornece a referência single-core experimental do simulador revisado. Para comparação rigorosa com resultados anteriores do `OperationalSystem`, deve-se utilizar o mesmo lote, a mesma convenção de ciclos e explicitar que o projeto-base executava jobs sequencialmente. Este pacote entrega o simulador e os dados/gráficos; o artigo científico no template IEEE continua sendo um artefato separado da implementação.
 
 <!-- ## Estrutura do Projeto -->
 <!-- 
