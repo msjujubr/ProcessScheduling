@@ -8,10 +8,10 @@ MemoryManager::MemoryManager(std::vector<Process>& processes,
                              std::size_t pageWords,
                              ReplacementPolicy policy)
     : processes_(processes), pageWords_(pageWords), policy_(policy) {
-    if (pageWords_ == 0 || (pageWords_ & (pageWords_ - 1)) != 0)
-        throw std::invalid_argument("O tamanho da página deve ser potência de dois.");
+    if (pageWords_ != PAGE_WORDS)
+        throw std::invalid_argument("O gerenciador de memoria desta ISA utiliza paginas de 16 palavras.");
     if (physicalWords < pageWords_ || physicalWords % pageWords_ != 0)
-        throw std::invalid_argument("A memória física deve conter ao menos uma página completa.");
+        throw std::invalid_argument("A memoria fisica deve conter ao menos uma pagina completa.");
     frames_.resize(physicalWords / pageWords_);
 }
 
@@ -29,13 +29,13 @@ std::size_t MemoryManager::chooseVictim() const {
         const auto& current = frames_[victim];
         const auto candidateKey = (policy_ == ReplacementPolicy::FIFO) ? candidate.loadedAt : candidate.lastUsed;
         const auto currentKey = (policy_ == ReplacementPolicy::FIFO) ? current.loadedAt : current.lastUsed;
-        if (candidateKey < currentKey || (candidateKey == currentKey && i < victim)) victim = i;
+        if (candidateKey < currentKey) victim = i; // Empates preservam o menor indice de quadro.
     }
     return victim;
 }
 
 std::size_t MemoryManager::ensureFrame(Process& process, std::uint16_t virtualPage) {
-    if (virtualPage >= process.pageTable.size()) throw std::out_of_range("Página virtual inválida.");
+    if (virtualPage >= process.pageTable.size()) throw std::out_of_range("Pagina virtual invalida.");
     const int mapped = process.pageTable[virtualPage];
     if (mapped >= 0) {
         frames_[static_cast<std::size_t>(mapped)].lastUsed = ++clock_;
@@ -69,6 +69,7 @@ std::size_t MemoryManager::ensureFrame(Process& process, std::uint16_t virtualPa
 }
 
 Word MemoryManager::read(Process& process, std::uint16_t virtualAddress) {
+    if (virtualAddress < USER_BASE) throw std::runtime_error("Protecao de memoria: acesso a area do SO.");
     ++totalReferences_;
     ++process.memoryReferences;
     const auto page = static_cast<std::uint16_t>(virtualAddress / pageWords_);
@@ -78,6 +79,7 @@ Word MemoryManager::read(Process& process, std::uint16_t virtualAddress) {
 }
 
 void MemoryManager::write(Process& process, std::uint16_t virtualAddress, Word value) {
+    if (virtualAddress < USER_BASE) throw std::runtime_error("Protecao de memoria: acesso a area do SO.");
     ++totalReferences_;
     ++process.memoryReferences;
     const auto page = static_cast<std::uint16_t>(virtualAddress / pageWords_);

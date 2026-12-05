@@ -1,5 +1,3 @@
-#!/usr/bin/env python3
-"""Executa a matriz de experimentos e atualiza os gráficos do artigo."""
 import csv
 import subprocess
 from pathlib import Path
@@ -37,7 +35,7 @@ for mode in MODES:
                 row = next(csv.DictReader(stream))
             row["experiment"] = tag
             ALL_ROWS.append(row)
-            print(f"[OK] {tag}: T={row['elapsed_time']} ciclos; util={row['cpu_utilization_percent']}%")
+            print(f"{tag}: T={row['elapsed_time']} ciclos; util={row['cpu_utilization_percent']}%")
 
 with (OUT / "summary.csv").open("w", newline="") as stream:
     columns = ["experiment"] + [key for key in ALL_ROWS[0] if key != "experiment"]
@@ -45,7 +43,7 @@ with (OUT / "summary.csv").open("w", newline="") as stream:
     writer.writeheader()
     writer.writerows(ALL_ROWS)
 
-# Matriz específica para comparar substituição FIFO e LRU.
+# Matriz especifica para comparar substituicao FIFO e LRU.
 MEMORY_ROWS = []
 for replacement in ["fifo", "lru"]:
     for cores in CORE_COUNTS:
@@ -55,7 +53,7 @@ for replacement in ["fifo", "lru"]:
             str(BIN), "--workload-dir", str(WORKLOAD),
             "--output-dir", str(result_dir), "--cores", str(cores),
             "--mode", "preemptive", "--scheduler", "rr",
-            "--quantum", str(QUANTUM), "--memory-words", "64",
+            "--quantum", str(QUANTUM), "--memory-words", "48",
             "--page-words", "16", "--replacement", replacement,
         ]
         subprocess.run(command, check=True, capture_output=True, text=True)
@@ -63,7 +61,7 @@ for replacement in ["fifo", "lru"]:
             row = next(csv.DictReader(stream))
         row["experiment"] = tag
         MEMORY_ROWS.append(row)
-        print(f"[OK] {tag}: faltas={row['page_faults']}")
+        print(f"{tag}: faltas={row['page_faults']}")
 
 with (OUT / "memory_summary.csv").open("w", newline="") as stream:
     columns = ["experiment"] + [key for key in MEMORY_ROWS[0] if key != "experiment"]
@@ -71,7 +69,7 @@ with (OUT / "memory_summary.csv").open("w", newline="") as stream:
     writer.writeheader()
     writer.writerows(MEMORY_ROWS)
 
-# Gráficos individuais por política para inspeção dos dados completos.
+# Graficos individuais por politica para inspecao dos dados completos.
 for mode in MODES:
     selected = [r for r in ALL_ROWS if r["mode"] == mode]
     for policy in POLICIES:
@@ -80,11 +78,11 @@ for mode in MODES:
         for metric, ylabel, prefix in [
             ("elapsed_time", "Tempo global (ciclos)", "tempo"),
             ("throughput", "Throughput (processos/ciclo)", "throughput"),
-            ("cpu_utilization_percent", "Utilização média da CPU (%)", "utilizacao"),
+            ("cpu_utilization_percent", "Utilizacao media da CPU (%)", "utilizacao"),
         ]:
             plt.figure(figsize=(5.6, 3.4))
             plt.plot(cores, [float(r[metric]) for r in subset], marker="o")
-            plt.xlabel("Quantidade de núcleos")
+            plt.xlabel("Quantidade de nucleos")
             plt.ylabel(ylabel)
             plt.title(f"{ylabel} - {policy.upper()} ({mode})")
             plt.xticks(cores)
@@ -99,7 +97,7 @@ def save_article_plot(filename, title, ylabel, series, ylim=None):
     for label, xs, ys in series:
         plt.plot(xs, ys, marker="o", label=label)
     plt.title(title)
-    plt.xlabel("Quantidade de núcleos")
+    plt.xlabel("Quantidade de nucleos")
     plt.ylabel(ylabel)
     plt.xticks(CORE_COUNTS)
     if ylim:
@@ -116,11 +114,11 @@ fcfs = sorted(
     key=lambda r: int(r["cores"]),
 )
 xs = [int(r["cores"]) for r in fcfs]
-save_article_plot("tempo_fcfs.png", "Tempo global - FCFS não preemptivo", "Tempo global (ciclos)",
+save_article_plot("tempo_fcfs.png", "Tempo global - FCFS nao preemptivo", "Tempo global (ciclos)",
                   [("FCFS", xs, [float(r["elapsed_time"]) for r in fcfs])])
-save_article_plot("throughput_fcfs.png", "Throughput - FCFS não preemptivo", "Processos por ciclo",
+save_article_plot("throughput_fcfs.png", "Throughput - FCFS nao preemptivo", "Processos por ciclo",
                   [("FCFS", xs, [float(r["throughput"]) for r in fcfs])])
-save_article_plot("utilizacao_fcfs.png", "Utilização média da CPU - FCFS não preemptivo", "Utilização (%)",
+save_article_plot("utilizacao_fcfs.png", "Utilizacao media da CPU - FCFS nao preemptivo", "Utilizacao (%)",
                   [("FCFS", xs, [float(r["cpu_utilization_percent"]) for r in fcfs])], (0, 105))
 
 preemptive = [r for r in ALL_ROWS if r["mode"] == "preemptive"]
@@ -129,13 +127,13 @@ for policy in ["FCFS", "SJN", "RR", "PRIORITY"]:
     subset = sorted([r for r in preemptive if r["scheduler"] == policy], key=lambda r: int(r["cores"]))
     wait_series.append((policy, [int(r["cores"]) for r in subset],
                         [float(r["average_waiting_time"]) for r in subset]))
-save_article_plot("espera_preemptivo.png", "Espera média por escalonador - preemptivo", "Espera média (ciclos)", wait_series)
+save_article_plot("espera_preemptivo.png", "Espera media por escalonador - preemptivo", "Espera media (ciclos)", wait_series)
 
 memory_series = []
 for replacement in ["FIFO", "LRU"]:
     subset = sorted([r for r in MEMORY_ROWS if r["replacement"] == replacement], key=lambda r: int(r["cores"]))
     memory_series.append((replacement, [int(r["cores"]) for r in subset],
                           [float(r["page_faults"]) for r in subset]))
-save_article_plot("faltas_pagina.png", "Faltas de página por política de substituição", "Faltas de página", memory_series)
+save_article_plot("faltas_pagina.png", "Faltas de pagina por politica de substituicao", "Faltcs de pagina", memory_series)
 
-print(f"Resumo e gráficos salvos em {OUT}; figuras do artigo em {ARTICLE_FIGURES}")
+print(f"Cabo")

@@ -1,0 +1,5 @@
+core_id,busy_cycles,dispatches,context_switches,efficiency_percent
+0,22,11,10,95.6522
+1,15,8,7,65.2174
+2,10,5,4,43.4783
+3,8,4,3,34.7826

@@ -22,13 +22,13 @@ SchedulerPolicy parseScheduler(const std::string& value) {
     if (value == "sjn") return SchedulerPolicy::SJN;
     if (value == "rr") return SchedulerPolicy::RR;
     if (value == "priority") return SchedulerPolicy::PRIORITY;
-    throw std::invalid_argument("Escalonador inválido: " + value + " (use fcfs, sjn, rr ou priority).");
+    throw std::invalid_argument("Escalonador invalido: " + value + " (use fcfs, sjn, rr ou priority).");
 }
 
 ExecutionMode parseMode(const std::string& value) {
     if (value == "preemptive" || value == "preemptivo") return ExecutionMode::PREEMPTIVE;
     if (value == "nonpreemptive" || value == "nao-preemptivo" || value == "non-preemptive") return ExecutionMode::NON_PREEMPTIVE;
-    throw std::invalid_argument("Modo inválido: " + value + " (use preemptive ou nonpreemptive).");
+    throw std::invalid_argument("Modo invalido: " + value + " (use preemptive ou nonpreemptive).");
 }
 
 Scheduler::Scheduler(SchedulerPolicy policy, ExecutionMode mode) : policy_(policy), mode_(mode) {}
@@ -43,8 +43,8 @@ int Scheduler::choose(const std::vector<Process>& processes, const std::vector<i
             case SchedulerPolicy::RR:
                 return a.readyOrder < b.readyOrder;
             case SchedulerPolicy::SJN: {
-                const auto remainingA = (a.estimatedInstructions > a.cpuCycles) ? a.estimatedInstructions - a.cpuCycles : 1;
-                const auto remainingB = (b.estimatedInstructions > b.cpuCycles) ? b.estimatedInstructions - b.cpuCycles : 1;
+                const auto remainingA = (a.estimatedCpuCycles > a.cpuCycles) ? a.estimatedCpuCycles - a.cpuCycles : 1;
+                const auto remainingB = (b.estimatedCpuCycles > b.cpuCycles) ? b.estimatedCpuCycles - b.cpuCycles : 1;
                 if (remainingA != remainingB) return remainingA < remainingB;
                 return a.readyOrder < b.readyOrder;
             }

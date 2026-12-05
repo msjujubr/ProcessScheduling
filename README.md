@@ -1,28 +1,35 @@
-# Simulador Multicore RISC 16-bits - Prática 5
+# Simulador Multicore RISC 16-bits 
 
-Versão inicial modular que amplia o simulador RISC single-core do repositório `OperationalSystem` para estudar execução multicore, escalonamento e memória paginada.
+![C++](https://img.shields.io/badge/C++17-00599C?style=for-the-badge&logo=cplusplus&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![Matplotlib](https://img.shields.io/badge/Matplotlib-11557C?style=for-the-badge&logo=plotly&logoColor=white) ![Sistemas Operacionais](https://img.shields.io/badge/Sistemas%20Operacionais-Gerenciamento%20de%20Processos-2E8B57?style=for-the-badge)
+![Arquitetura](https://img.shields.io/badge/Arquitetura-Multicore-6A5ACD?style=for-the-badge)
+![Escalonamento](https://img.shields.io/badge/Escalonamento-FCFS%20%7C%20SJN%20%7C%20RR%20%7C%20Priority-FF8C00?style=for-the-badge)
+![Memória](https://img.shields.io/badge/Gerenciamento%20de%20Mem%C3%B3ria-Virtual%20%7C%20Paginação-4479A1?style=for-the-badge)
+![Substituição de Páginas](https://img.shields.io/badge/Page%20Replacement-FIFO%20%7C%20LRU-8A2BE2?style=for-the-badge)
 
-## Requisitos
+![GNU Make](https://img.shields.io/badge/GNU%20Make-Build%20System-427819?style=for-the-badge&logo=gnu&logoColor=white)
+![Linux](https://img.shields.io/badge/Linux-Ubuntu-FCC624?style=for-the-badge&logo=linux&logoColor=black)
 
-- Linux ou ambiente compatível com `g++` e Make;
-- compilador com suporte a C++17;
+Extensão multicore do simulador RISC de 16 bits do repositório [OperationalSystem](). Esta versão mantém a ISA e reutiliza a implementação modular da CPU (banco de registradores, ULA e unidade de controle), acrescentando escalonamento de processos, troca de contexto e memória virtual paginada com RAM física compartilhada.
+
+
+## Requisitos e ambiente
+
+- Linux ou ambiente compatível;
+- `g++` com suporte a C++17;
+- GNU Make;
 - Python 3 para testes e experimentos;
-- `matplotlib` para gerar os gráficos (`python3 -m pip install matplotlib`).
+- `matplotlib` para os gráficos (`python3 -m pip install matplotlib`).
 
 ## Compilar e executar
 
 ```bash
 make
-./build/simulador
+make test
 ```
 
-Para compilar o artigo em PDF no formato IEEE, com os gráficos da pasta `article/figures`:
-
-```bash
-cd article && make
-```
-
-Exemplo de execução com quatro núcleos, Round Robin preemptivo, quantum de três instruções, FIFO e RAM de 64 palavras:
+Execução com quatro núcleos, Round Robin preemptivo, quantum de quatro ciclos, RAM de 64 palavras e substituição LRU:
 
 ```bash
 ./build/simulador \
@@ -30,66 +37,62 @@ Exemplo de execução com quatro núcleos, Round Robin preemptivo, quantum de tr
   --cores 4 \
   --mode preemptive \
   --scheduler rr \
-  --quantum 3 \
+  --quantum 4 \
   --memory-words 64 \
   --page-words 16 \
-  --replacement fifo \
+  --replacement lru \
   --output-dir results/rr_4cores
 ```
 
-### Opções
+### Opções de execução
 
 | Opção | Valores | Padrão |
 |---|---|---|
-| `--cores` | inteiro >= 1 | `4` |
+| `--workload-dir` | diretório de arquivos `.txt` | `tests` |
+| `--cores` | inteiro ≥ 1 | `4` |
 | `--mode` | `preemptive`, `nonpreemptive` | `preemptive` |
 | `--scheduler` | `fcfs`, `sjn`, `rr`, `priority` | `rr` |
-| `--quantum` | inteiro >= 1, em instruções | `4` |
-| `--memory-words` | múltiplo de 16 | `256` |
+| `--quantum` | inteiro ≥ 1, ciclos de CPU | `4` |
+| `--memory-words` | múltiplo de 16, palavras físicas | `256` |
 | `--page-words` | nesta versão, `16` | `16` |
 | `--replacement` | `fifo`, `lru` | `lru` |
-| `--workload-dir` | diretório com arquivos `.txt` | `tests` |
-| `--output-dir` | diretório de resultados | `results` |
+| `--output-dir` | diretório de resultados | `results
 
-## Formato dos programas
+## Memória virtual e substituição
 
-Os programas mantêm a codificação hexadecimal de 16 bits usada no projeto-base. Uma instrução por linha; comentários começam com `;` ou `#`. A seção opcional `.data` contém pares `endereço valor`, também em hexadecimal. Os endereços de código e os endereços indicados por LOAD/STORE são relativos à base de usuário `0x0200`, preservando a convenção do projeto-base.
+A arquitetura mantém palavras de 16 bits e endereços virtuais de 16 bits. O endereço é dividido em:
 
-| Opcode | Formato | Operação |
-|---|---|---|
-| `1` | `1Raa` | `LOAD R, [aa]` |
-| `2` | `2ABC` | `ADD RA, RB, RC` |
-| `3` | `3Raa` | `STORE R, [aa]` |
-| `4` | `4ABC` | `SUB RA, RB, RC` |
-| `5` | `5ABC` | `AND RA, RB, RC` |
-| `6` | `6ABC` | `OR RA, RB, RC` |
-| `7` | `7ABd` | `BEQ RA, RB, deslocamento relativo com sinal de 4 bits |
-| `8` | `8xxx` | `JUMP endereço virtual absoluto de 12 bits` |
-| `F` | `F000` | `HALT` |
+- **12 bits** para o número do bloco/página virtual;
+- **4 bits** para o deslocamento, totalizando 16 palavras por página.
 
-Exemplo: `100A` carrega em `R0` o conteúdo do endereço virtual `0x000A`; `2201` calcula `R2 = R0 + R1`.
+Cada processo possui uma tabela de páginas e um backing store simulado próprio. A RAM física é única e compartilhada pelos núcleos. Em uma falta de página, o gerenciador procura um quadro livre; se não houver, aplica FIFO ou LRU globalmente. Páginas removidas são preservadas no backing store do processo proprietário.
 
-Cada processo possui contexto independente (registradores, PC e IR) e espaço de endereçamento virtual próprio. A RAM física, no entanto, é compartilhada. O endereço virtual é de 16 bits, dividido em 12 bits de número de página e 4 bits de deslocamento: página de 16 palavras. A tabela de páginas mapeia as páginas residentes em quadros físicos. Em falta de página, FIFO ou LRU seleciona um quadro global; a página removida é preservada no backing store simulado do processo.
+A área virtual abaixo de `0x0200` é protegida, preservando a reserva do sistema operacional do projeto-base. O tamanho do bloco permanece em 16 palavras para manter a divisão 12+4 da arquitetura original.
 
-## Escalonamento e modos
+## Escalonamento e preempção
 
-- **FCFS:** ordem de chegada; no modo preemptivo, a fila usa quantum e reencaminha o processo ao final da fila.
-- **SJN:** menor estimativa de instruções restantes; no modo preemptivo, a seleção periódica equivale a SRTF aproximado pela estimativa inicial de tamanho do programa.
-- **RR:** fila circular; no modo não preemptivo, sem quantum, comporta-se como FCFS.
-- **Prioridade:** maior valor numérico primeiro; empates seguem a ordem de chegada. No modo preemptivo, a prioridade é reavaliada ao fim de cada quantum.
+São implementadas quatro políticas:
 
-Todos os programas são lidos antes de iniciar a simulação. Não existe mecanismo de admissão de novos processos durante a execução do lote.
+- **FCFS:** seleciona o processo pronto mais antigo;
+- **SJN:** seleciona a menor estimativa de serviço restante; a estimativa inicial é calculada a partir das instruções do arquivo, considerando custo adicional de `LOAD` e `STORE`;
+- **RR:** utiliza fila circular e quantum;
+- **Prioridade:** maior valor numérico representa maior prioridade; empates respeitam a ordem de chegada.
 
-## Saídas
+No modo não preemptivo, o processo permanece no núcleo até executar `HALT`. No modo preemptivo, o processo é interrompido ao atingir o quantum, salvo seu `CPUContext` no PCB e retorna ao fim da fila de prontos. O SJN preemptivo reavalia os tempos de serviço estimados a cada nova seleção de processo, aproximando SRTF em fatias de quantum. O contexto restaurado inclui `R0`–`R7`, `PC` e `IR`. A troca ocorre apenas entre instruções completas: um `LOAD` ou `STORE` não é interrompido entre seu acesso de busca e seu acesso de dados.
 
-Cada execução cria no diretório indicado:
+## Modelo temporal e métricas
 
-- `metrics.csv`: métricas globais;
-- `process_metrics.csv`: ciclos, retorno, espera, trocas de contexto, faltas, referências à memória e estado final dos registradores por processo;
-- `core_metrics.csv`: ciclos ocupados, despachos e eficiência por núcleo;
-- `events.log`: eventos de despacho, preempção e finalização.
+O modelo temporal acompanha o `OperationalSystem`: cada busca de instrução consome um ciclo de acesso à RAM; `LOAD` e `STORE` consomem mais um ciclo de acesso a dados. Portanto, uma instrução aritmética/lógica ou de desvio custa um ciclo, enquanto `LOAD`/`STORE` custam dois. Faltas de página são contabilizadas, mas não recebem penalidade adicional de disco nesta versão. Trocas de contexto também não adicionam ciclos.
 
-Convenções: o tempo de CPU de um processo corresponde ao número de instruções executadas; o turnaround é o instante global de conclusão, pois todos os processos chegam em `t=0`; a espera é `turnaround - CPU`. O contexto de usuário inicia em `PC=0x0200`; os offsets de LOAD/STORE são somados à base `0x0200`. Uma instrução consome um ciclo do núcleo. A falta de página é contabilizada, mas não adiciona latência de E/S nesta primeira versão. Trocas de contexto também são contabilizadas sem custo de ciclo.
+Como todos os processos chegam em `t=0`:
+
+- **tempo de retorno (turnaround):** instante global de conclusão do processo;
+- **tempo de espera:** turnaround menos os ciclos de CPU do processo;
+- **utilização global:** ciclos ocupados somados divididos por `número de núcleos × tempo global`;
+- **eficiência por núcleo:** ciclos ocupados do núcleo divididos pelo tempo global;
+- **throughput:** processos concluídos por ciclo global.
+
+Cada execução gera `metrics.csv`, `process_metrics.csv`, `core_metrics.csv` e `events.log`.
 
 ## Testes e experimentos
 
@@ -98,8 +101,25 @@ make test
 make benchmark
 ```
 
-`make benchmark` compara 1, 2 e 4 núcleos para os quatro escalonadores e os dois modos, além de FIFO/LRU. O caso de 1 núcleo é a referência single-core experimental da implementação atual. Os CSVs e gráficos são salvos em `experiments/`, e as figuras usadas pelo artigo são atualizadas em `article/figures/`. Para incorporar os gráficos atualizados ao PDF, execute `cd article && make`.
+Os testes de regressão incluem programas do diretório `OperationalSystem/tests`, cobrindo soma, operações aritméticas/lógicas e laço com `BEQ`/`JUMP`, além dos casos de desvio tomado e não tomado. A matriz de experimentos compara 1, 2 e 4 núcleos, os quatro escalonadores, os dois modos de execução e as políticas FIFO/LRU. Os CSVs e gráficos são salvos em `experiments/`.
 
-## Observação importante sobre o baseline
+A configuração com um núcleo fornece a referência single-core experimental do simulador revisado. Para comparação rigorosa com resultados anteriores do `OperationalSystem`, deve-se utilizar o mesmo lote, a mesma convenção de ciclos e explicitar que o projeto-base executava jobs sequencialmente. Este pacote entrega o simulador e os dados/gráficos; o artigo científico no template IEEE continua sendo um artefato separado da implementação.
 
-O repositório original foi consultado pela documentação pública disponível, mas não foi possível clonar os arquivos-fonte nesta sessão. Assim, esta versão preserva a ISA descrita no README e no exemplo do projeto-base e implementa o baseline experimental como a configuração `--cores 1`. Antes da entrega, recomenda-se validar a equivalência de instruções contra a versão original local e, caso a equipe disponha do código-fonte do commit-base, integrar diretamente a unidade de execução original.
+<!-- ## Estrutura do Projeto -->
+<!-- 
+```text
+.
+├── include/              # PCB, modelos, loader, memória e escalonador
+├── src/
+│   ├── cpu/              # CPU modular portada do OperationalSystem
+│   │   ├── control/      # Unidade de controle
+│   │   ├── registers/    # Banco de registradores e CPUContext
+│   │   └── ula/          # Unidade lógica e aritmética
+│   ├── memory_manager.cpp
+│   ├── program_loader.cpp
+│   ├── scheduler.cpp
+│   └── simulator.cpp
+├── scripts/              # Testes e matriz experimental
+├── tests/                # Lote compatível com OperationalSystem
+└── tests_isa/            # Testes dirigidos de BEQ/JUMP
+``` -->

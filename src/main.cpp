@@ -10,22 +10,22 @@
 
 namespace {
 void printHelp(const char* program) {
-    std::cout << "Uso: " << program << " [opções]\n\n"
-              << "  --workload-dir DIR       Diretório com o lote inicial de arquivos .txt (default: tests)\n"
+    std::cout << "Uso: " << program << " [opcoes]\n\n"
+              << "  --workload-dir DIR       Diretorio com o lote inicial de arquivos .txt (default: tests)\n"
               << "  --cores N                Quantidade de núcleos (default: 4)\n"
               << "  --mode MODO              preemptive ou nonpreemptive (default: preemptive)\n"
               << "  --scheduler POLITICA     fcfs, sjn, rr ou priority (default: rr)\n"
-              << "  --quantum N              Quantum em instruções por processo/núcleo (default: 4)\n"
-              << "  --memory-words N         Palavras na RAM física unificada (default: 256)\n"
+              << "  --quantum N              Quantum em ciclos de CPU por processo/núcleo (default: 4)\n"
+              << "  --memory-words N         Palavras na RAM fisica unificada (default: 256)\n"
               << "  --page-words N           Palavras por bloco/página (default: 16)\n"
               << "  --replacement POLITICA   fifo ou lru (default: lru)\n"
-              << "  --output-dir DIR         Diretório dos CSVs e logs (default: results)\n"
+              << "  --output-dir DIR         Diretorio dos CSVs e logs (default: results)\n"
               << "  --help                   Exibe esta ajuda\n\n"
-              << "Os arquivos do lote são carregados antes do início da simulação.\n";
+              << "Os arquivos do lote sao carregados antes do inicio da simulacao.\n";
 }
 
 std::string requireValue(int& index, int argc, char* argv[]) {
-    if (index + 1 >= argc) throw std::invalid_argument("Valor ausente após " + std::string(argv[index]));
+    if (index + 1 >= argc) throw std::invalid_argument("Valor ausente apos " + std::string(argv[index]));
     return argv[++index];
 }
 }
@@ -48,11 +48,14 @@ int main(int argc, char* argv[]) {
                 const auto value = requireValue(i, argc, argv);
                 if (value == "fifo") config.replacement = ReplacementPolicy::FIFO;
                 else if (value == "lru") config.replacement = ReplacementPolicy::LRU;
-                else throw std::invalid_argument("Substituição inválida: use fifo ou lru.");
+                else throw std::invalid_argument("Substituicao inválida: use fifo ou lru.");
             }
             else if (option == "--output-dir") config.outputDirectory = requireValue(i, argc, argv);
-            else throw std::invalid_argument("Opção desconhecida: " + option);
+            else throw std::invalid_argument("Opcao desconhecida: " + option);
         }
+
+        if (config.pageWords != PAGE_WORDS)
+            throw std::invalid_argument("A CPU do OperationalSystem utiliza blocos de 16 palavras.");
 
         const auto programs = ProgramLoader::loadDirectory(workloadDirectory);
         std::vector<Process> processes;
@@ -64,11 +67,11 @@ int main(int argc, char* argv[]) {
             process.instructions = program.instructions;
             processes.push_back(std::move(process));
         }
-        // Preserva a seção .data carregada do disco no espaço virtual de cada processo.
+        // Preserva a secao .data carregada do disco no espaco virtual de cada processo.
         for (std::size_t i = 0; i < programs.size(); ++i) {
             for (const auto& item : programs[i].initialData) {
                 const auto address = static_cast<std::uint16_t>(USER_BASE + item.first);
-                processes[i].backingPages[static_cast<std::uint16_t>(address / config.pageWords)].words[address % config.pageWords] = item.second;
+                processes[i].backingPages[static_cast<std::uint16_t>(address / PAGE_WORDS)].words[address % PAGE_WORDS] = item.second;
             }
         }
 
@@ -76,20 +79,20 @@ int main(int argc, char* argv[]) {
                   << "Lote inicial: " << programs.size() << " programa(s) em " << workloadDirectory << "\n"
                   << "Núcleos: " << config.cores << " | Modo: " << toString(config.mode)
                   << " | Escalonador: " << toString(config.scheduler) << "\n"
-                  << "Quantum: " << config.quantum << " | RAM física: " << config.physicalMemoryWords
-                  << " palavras | Página: " << config.pageWords << " palavras | Substituição: "
+                  << "Quantum: " << config.quantum << " ciclos | RAM fisica: " << config.physicalMemoryWords
+                  << " palavras | Página: " << config.pageWords << " palavras | Substituicao: "
                   << (config.replacement == ReplacementPolicy::FIFO ? "FIFO" : "LRU") << "\n"
-                  << "Endereço virtual: 16 bits = 12 bits de página + 4 bits de deslocamento\n\n";
+                  << "Endereco virtual: 16 bits = 12 bits de página + 4 bits de deslocamento\n\n";
 
         Simulator simulator(std::move(processes), config);
         const RunMetrics metrics = simulator.run();
         std::cout << std::fixed << std::setprecision(3)
                   << "Tempo global: " << metrics.elapsedTime << " ciclos\n"
-                  << "Espera média: " << metrics.averageWaitingTime << " ciclos\n"
-                  << "Retorno médio (turnaround): " << metrics.averageTurnaroundTime << " ciclos\n"
-                  << "Utilização média da CPU: " << metrics.averageCpuUtilization << "%\n"
+                  << "Espera media: " << metrics.averageWaitingTime << " ciclos\n"
+                  << "Retorno medio (turnaround): " << metrics.averageTurnaroundTime << " ciclos\n"
+                  << "Utilizacao media da CPU: " << metrics.averageCpuUtilization << "%\n"
                   << "Throughput: " << metrics.throughput << " processos/ciclo\n"
-                  << "Referências à memória: " << metrics.totalMemoryReferences
+                  << "Referencias a memoria: " << metrics.totalMemoryReferences
                   << " | Page faults: " << metrics.totalPageFaults << "\n"
                   << "Resultados salvos em: " << config.outputDirectory << "\n";
         return 0;

@@ -2,6 +2,7 @@
 
 #include "memory_manager.hpp"
 #include "scheduler.hpp"
+#include "../include/cpu/cpu.hpp"
 #include <filesystem>
 #include <string>
 #include <vector>
@@ -27,6 +28,8 @@ private:
         int id = 0;
         int processIndex = -1;
         std::uint64_t quantumUsed = 0;
+        std::uint64_t instructionCyclesRemaining = 0;
+        CPU cpu;
         int lastProcessIndex = -1;
         bool contextSwitchPending = false;
         CoreStats stats;
@@ -42,7 +45,7 @@ private:
     MemoryManager memory_;
     Scheduler scheduler_;
 
-    bool executeOne(Process& process);
+    std::uint64_t executeInstruction(Core& core, Process& process);
     void dispatchIdleCores();
     void logEvent(const std::string& message);
     void writeResults(const RunMetrics& metrics) const;

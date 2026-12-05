@@ -26,7 +26,7 @@ std::uint16_t parseHex(const std::string& token, const std::string& context) {
         parsed = std::stoul(value, &used, 16);
         if (used != value.size() || parsed > 0xFFFFUL) throw std::runtime_error("fora do intervalo de 16 bits");
     } catch (const std::exception&) {
-        throw std::runtime_error("Valor hexadecimal inválido '" + token + "' em " + context);
+        throw std::runtime_error("Valor hexadecimal invalido '" + token + "' em " + context);
     }
     return static_cast<std::uint16_t>(parsed);
 }
@@ -34,7 +34,7 @@ std::uint16_t parseHex(const std::string& token, const std::string& context) {
 
 Program ProgramLoader::loadFile(const std::filesystem::path& file) {
     std::ifstream input(file);
-    if (!input) throw std::runtime_error("Não foi possível abrir o programa: " + file.string());
+    if (!input) throw std::runtime_error("Nao foi possivel abrir o programa: " + file.string());
 
     Program program;
     program.filename = file.filename().string();
@@ -44,12 +44,19 @@ Program ProgramLoader::loadFile(const std::filesystem::path& file) {
 
     while (std::getline(input, line)) {
         ++lineNumber;
-        const auto comment = line.find_first_of(";#");
+        std::size_t comment = line.find_first_of(";#");
+        const auto slashComment = line.find("//");
+        if (slashComment != std::string::npos && (comment == std::string::npos || slashComment < comment))
+            comment = slashComment;
         if (comment != std::string::npos) line.erase(comment);
         line = trim(line);
         if (line.empty()) continue;
         if (line == ".data" || line == ".DATA") {
             readingData = true;
+            continue;
+        }
+        if (line == ".text" || line == ".TEXT") {
+            readingData = false;
             continue;
         }
 
@@ -62,27 +69,27 @@ Program ProgramLoader::loadFile(const std::filesystem::path& file) {
         if (!readingData) {
             for (const auto& item : tokens) program.instructions.push_back(parseHex(item, context));
         } else {
-            if (tokens.size() != 2) throw std::runtime_error("Seção .data exige pares <endereço> <valor> em " + context);
+            if (tokens.size() != 2) throw std::runtime_error("Secao .data exige pares <endereco> <valor> em " + context);
             const auto address = parseHex(tokens[0], context);
             const auto value = parseHex(tokens[1], context);
-            if (address > 0x00FF) throw std::runtime_error("Endereço .data deve caber no campo de 8 bits de LOAD/STORE em " + context);
+            if (address > 0x00FF) throw std::runtime_error("Endereco .data deve caber no campo de 8 bits de LOAD/STORE em " + context);
             if (!program.initialData.emplace(address, value).second)
-                throw std::runtime_error("Endereço de dados duplicado em " + context);
+                throw std::runtime_error("Endereco de dados duplicado em " + context);
         }
     }
 
-    if (program.instructions.empty()) throw std::runtime_error("Programa sem instruções: " + file.string());
-    if (program.instructions.size() > (0x10000u - USER_BASE)) throw std::runtime_error("Programa excede o espaço virtual de 16 bits a partir de 0x0200: " + file.string());
+    if (program.instructions.empty()) throw std::runtime_error("Programa sem instrucões: " + file.string());
+    if (program.instructions.size() > (0x10000u - USER_BASE)) throw std::runtime_error("Programa excede o espaco virtual de 16 bits a partir de 0x0200: " + file.string());
     for (std::size_t address = 0; address < program.instructions.size(); ++address) {
         if (program.initialData.count(static_cast<std::uint16_t>(address)))
-            throw std::runtime_error("Código e dados sobrepostos no endereço " + std::to_string(address) + " de " + file.string());
+            throw std::runtime_error("Codigo e dados sobrepostos no endereco " + std::to_string(address) + " de " + file.string());
     }
     return program;
 }
 
 std::vector<Program> ProgramLoader::loadDirectory(const std::filesystem::path& directory) {
     if (!std::filesystem::exists(directory) || !std::filesystem::is_directory(directory))
-        throw std::runtime_error("Diretório de programas inexistente: " + directory.string());
+        throw std::runtime_error("Diretorio de programas inexistente: " + directory.string());
 
     std::vector<std::filesystem::path> files;
     for (const auto& entry : std::filesystem::directory_iterator(directory)) {
@@ -102,7 +109,7 @@ std::vector<Program> ProgramLoader::loadDirectory(const std::filesystem::path& d
             if (first && line.find("filename") != std::string::npos) { first = false; continue; }
             first = false;
             const auto comma = line.find(',');
-            if (comma == std::string::npos) throw std::runtime_error("Linha inválida em priorities.csv: " + line);
+            if (comma == std::string::npos) throw std::runtime_error("Linha invalida em priorities.csv: " + line);
             const auto name = trim(line.substr(0, comma));
             const auto value = trim(line.substr(comma + 1));
             priorities[name] = std::stoi(value);

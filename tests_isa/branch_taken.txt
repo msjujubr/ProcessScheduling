@@ -1,10 +1,26 @@
-; Testa BEQ tomado e JUMP; R0=R1=1, deve ignorar duas instrucoes ADD.
+// BEQ tomado: R0=R1, desvia para HALT no endereço absoluto 0x17.
 1020
 1121
-7012
+7017
 2000
 2000
-8007
+8017
+F000
+F000
+F000
+F000
+F000
+F000
+F000
+F000
+F000
+F000
+F000
+F000
+F000
+F000
+F000
+F000
 F000
 F000
 .data

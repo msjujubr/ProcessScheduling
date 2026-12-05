@@ -1,5 +1,5 @@
 pid,filename,priority,cpu_cycles,completion_time,waiting_time,turnaround_time,context_switches,page_faults,memory_references,pc,ir,R0,R1,R2,R3,R4,R5,R6,R7
-0,job1_soma.txt,2,5,8,3,8,1,4,8,517,61440,5,7,12,0,0,0,0,0
-1,job2_subtracao.txt,4,5,8,3,8,1,4,8,517,61440,0,0,20,6,6,0,0,0
-2,job3_logico.txt,1,7,12,5,12,3,4,10,519,61440,0,0,0,0,240,3855,0,0
-3,job4_longo.txt,3,11,16,5,16,4,4,15,523,61440,2,3,11,65535,0,2,0,0
+0,job1_soma.txt,2,8,15,7,15,2,3,8,517,61440,5,7,12,0,0,0,0,0
+1,job2_vetor.txt,1,9,16,7,16,2,3,9,518,61440,20,8,12,0,0,0,0,0
+2,job3_loop.txt,3,23,31,8,31,6,3,23,521,61440,0,1,0,0,0,0,0,0
+3,job4_longo.txt,0,15,24,9,24,4,5,15,523,61440,2,3,11,65535,0,2,0,0

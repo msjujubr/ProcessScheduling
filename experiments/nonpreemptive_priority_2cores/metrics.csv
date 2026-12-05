@@ -1,2 +1,2 @@
-cores,mode,scheduler,quantum,replacement,physical_memory_words,page_words,jobs,elapsed_time,average_waiting_time,average_turnaround_time,cpu_utilization_percent,throughput,total_busy_cycles,memory_references,page_faults
-2,nonpreemptive,PRIORITY,3,LRU,64,16,4,17,3.7500,10.7500,82.3529,0.2353,28,41,9
+cores,mode,scheduler,quantum_cycles,replacement,physical_memory_words,page_words,jobs,elapsed_time,average_waiting_time,average_turnaround_time,cpu_utilization_percent,throughput,total_busy_cycles,memory_references,page_faults
+2,nonpreemptive,PRIORITY,3,LRU,64,16,4,32,6.2500,20.0000,85.9375,0.1250,55,55,5

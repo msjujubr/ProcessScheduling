@@ -1,4 +1,4 @@
-; Carga maior para observar fatias de tempo e alternancia entre processos
+// Job longo para exercitar quantum e trocas de contexto.
 1020
 1121
 2201
